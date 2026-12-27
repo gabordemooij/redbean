@@ -219,6 +219,21 @@ class Finding extends Base {
 		}
 	}
 
+	public function testLoadJoinedWithNullForeignKey()
+	{
+		$country = R::dispense( 'country' );
+		$country->name = 'Test';
+		$countryID = R::store( $country );
+		$with = R::dispense( 'person' );
+		$with->country_id = $countryID;
+		$without = R::dispense( 'person' );
+		$without->country_id = NULL;
+
+		$people = R::loadJoined( array( $with, $without ), 'country' );
+		asrt( $people[0]->country->name, 'Test' );
+		asrt( $people[1]->country, NULL );
+	}
+
 	/**
 	 * Test whether we can also preload own-lists.
 	 */
